@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- New Minimalist Palette -->
+    <color name="primaryDark">#1B3B3D</color> <!-- Deep Teal -->
+    <color name="accentLavender">#E1D5F9</color> <!-- Soft Purple -->
+    <color name="accentLime">#D8F57B</color> <!-- Vibrant Lime -->
+    <color name="accentMint">#B5EAD7</color> <!-- Soft Mint -->
+    <color name="bgLight">#F5F7F8</color> <!-- Background grey-white -->
+    <color name="textPrimary">#121212</color>
+    <color name="textSecondary">#6C757D</color>
+
+    <color name="appTheme">#1B3B3D</color> <!-- Map appTheme to Primary Dark -->
+</resources>

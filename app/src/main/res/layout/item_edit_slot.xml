@@ -1,0 +1,40 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    android:gravity="center_vertical">
+
+    <TextView
+        android:id="@+id/tvSlotLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="Revision 1"
+        android:textColor="@color/black"/>
+
+    <TextView
+        android:id="@+id/tvSlotDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="12/04/2026"
+        android:padding="8dp"
+        android:background="#F5F5F5"
+        android:layout_marginEnd="8dp"/>
+
+    <ImageView
+        android:id="@+id/ivLockStatus"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:src="@drawable/locked"
+        android:visibility="visible"/>
+    <ImageView
+        android:id="@+id/btnDeleteSlot"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:src="@drawable/delete"
+        app:tint="#FF5252"
+        android:padding="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless" />
+</LinearLayout>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "39854992647",
+    "project_id": "brainstack-5aa06",
+    "storage_bucket": "brainstack-5aa06.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:39854992647:android:fa9f4a560ffed6adede9a2",
+        "android_client_info": {
+          "package_name": "com.example.brainstack"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDphmrdyI8Ey9--EKPr12GkgVjpGOXMWYU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

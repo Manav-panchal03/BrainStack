@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/nav_home"  android:icon="@drawable/dashboard" android:title="Home Dashboard" />
+        <item android:id="@+id/nav_library" android:icon="@drawable/library" android:title="My Library" />
+        <item android:id="@+id/nav_calendar" android:icon="@drawable/calendar" android:title="Revision Schedule" />
+        <item android:id="@+id/nav_stats" android:icon="@drawable/graph" android:title="Stats" />
+        <item android:id="@+id/nav_profile" android:icon="@drawable/user" android:title="Professional Profile" />
+        <item android:id="@+id/nav_master" android:icon="@drawable/master" android:title="Exam Master"></item>
+    </group>
+
+    <item android:title="System">
+        <menu>
+            <item android:id="@+id/nav_logout" android:icon="@drawable/locked" android:title="Logout" />
+        </menu>
+    </item>
+</menu>
