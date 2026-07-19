@@ -41,8 +41,10 @@ android {
 dependencies {
     // Import the Firebase BoM
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))
+    implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.viewpager2)
 
     // Use libraries from libs.versions.toml
     implementation(libs.firebase.auth)
