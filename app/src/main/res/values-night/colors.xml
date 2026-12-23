@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dynamic Surface & Background Colors (Dark Mode -> Matches Login Screen) -->
+    <color name="app_bg">#0D1520</color>
+    <color name="card_bg">#16202E</color>
+    <color name="card_tint_cyan">#152638</color>
+    <color name="card_stroke">#243347</color>
+
+    <!-- Dynamic Text Colors (Dark Mode -> White Text) -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="icon_tint">#FFFFFF</color>
+
+    <!-- Backward Compatibility Aliases (Auto-switch in Dark Mode) -->
+    <color name="appTheme">#20A4F3</color>
+    <color name="appThemeDark">#FFFFFF</color>
+    <color name="appThemeLight">#152638</color>
+    <color name="primaryDark">#FFFFFF</color>
+    <color name="accentMint">#152638</color>
+    <color name="bgLight">#0D1520</color>
+    <color name="borderLight">#243347</color>
+    <color name="textPrimary">#FFFFFF</color>
+    <color name="textSecondary">#94A3B8</color>
+</resources>

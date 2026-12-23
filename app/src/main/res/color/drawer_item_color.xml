@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/appTheme" android:state_checked="true" />
-    <item android:color="#666666" />
+    <!-- સિલેક્ટ થયેલી આઇટમ માટે Brain Cyan કલર -->
+    <item android:color="@color/brand_cyan" android:state_checked="true" />
+    <!-- બાકીની આઇટમ માટે Light માં Black અને Dark માં White -->
+    <item android:color="@color/text_primary" />
 </selector>

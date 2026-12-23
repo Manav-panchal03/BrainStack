@@ -78,23 +78,11 @@ class SubjectDetailActivity : AppCompatActivity() {
         val btnEdit = view.findViewById<ImageView>(R.id.btnEditTopic)
         val btnDelete = view.findViewById<ImageView>(R.id.btnDeleteTopic)
         val container = view.findViewById<LinearLayout>(R.id.llDynamicRevisions)
-
-        // for single topic revision
         val btnRepeatTopic = view.findViewById<Button>(R.id.btnRepeatSingleTopic)
 
         tvName.text = topic.topicName
         view.findViewById<TextView>(R.id.tvDetailSubject).text = topic.subject
         view.findViewById<ProgressBar>(R.id.pbDetailProgress).progress = topic.progress
-
-        //for single topic revision
-        // --- NEW: Toggle Repeat Button visibility based on progress ---
-        if (topic.progress >= 100) {
-            btnRepeatTopic.visibility = View.VISIBLE
-            btnDone.visibility = View.GONE // Hide Mark Done since it's already mastered
-        } else {
-            btnRepeatTopic.visibility = View.GONE
-            btnDone.visibility = View.VISIBLE
-        }
 
         val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         val todayDateStr = sdf.format(Date())
@@ -103,6 +91,7 @@ class SubjectDetailActivity : AppCompatActivity() {
         if (userId != null && topic.id != null) {
             val topicRef = FirebaseDatabase.getInstance().getReference("topics").child(userId).child(topic.id!!)
 
+            // 1️⃣ આ પહેલું topicRef.get() છે (UI અને બટન બતાવવા માટે)
             topicRef.get().addOnSuccessListener { snapshot ->
                 if (snapshot.exists()) {
                     container.removeAllViews()
@@ -110,7 +99,7 @@ class SubjectDetailActivity : AppCompatActivity() {
                     var i = 1
 
                     while (snapshot.hasChild("rev$i")) {
-                        val dateVal = snapshot.child("rev$i").value.toString()
+                        val dateVal = snapshot.child("rev$i").value?.toString() ?: ""
                         val tvRev = TextView(this).apply {
                             layoutParams = LinearLayout.LayoutParams(
                                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -120,38 +109,31 @@ class SubjectDetailActivity : AppCompatActivity() {
                             textSize = 16f
                             setTextColor(resources.getColor(R.color.black))
 
-                            // સુધારેલું ચેકિંગ:
                             val lastRevStr = topic.lastRevisionDate
-                            val revDateParsed = sdf.parse(dateVal)
+                            val revDateParsed = if (dateVal.isNotEmpty()) {
+                                try { sdf.parse(dateVal) } catch (e: Exception) { null }
+                            } else null
 
-                            // lastRevisionDate ખાલી હોય તો null રાખવું
                             val lastRevParsed = if (!lastRevStr.isNullOrEmpty()) {
-                                try {
-                                    sdf.parse(lastRevStr)
-                                } catch (e: Exception) {
-                                    null
-                                }
-                            } else {
-                                null
-                            }
+                                try { sdf.parse(lastRevStr) } catch (e: Exception) { null }
+                            } else null
+
+                            val todayParsed = try { sdf.parse(todayDateStr) } catch (e: Exception) { null }
 
                             text = when {
                                 revDateParsed != null && lastRevParsed != null && !revDateParsed.after(lastRevParsed) -> {
-                                    setTextColor(Color.parseColor("#4CAF50")) // Green
+                                    setTextColor(Color.parseColor("#3D50DF")) // blue
                                     "Revision $i: $dateVal (Done ✅)"
                                 }
-
                                 dateVal == todayDateStr -> {
                                     isAnyRevisionDueToday = true
                                     setTextColor(Color.parseColor("#FF9800")) // Orange
                                     "Revision $i: $dateVal (Due Today 🎯)"
                                 }
-
-                                revDateParsed != null && revDateParsed.before(sdf.parse(todayDateStr)) -> {
+                                revDateParsed != null && todayParsed != null && revDateParsed.before(todayParsed) -> {
                                     setTextColor(Color.parseColor("#FF5252")) // Red
                                     "Revision $i: $dateVal (Missed ❌)"
                                 }
-
                                 else -> {
                                     setTextColor(Color.parseColor("#00BCD4")) // Cyan
                                     "Revision $i: $dateVal (Upcoming ⏳)"
@@ -162,8 +144,19 @@ class SubjectDetailActivity : AppCompatActivity() {
                         i++
                     }
 
-                    // --- Button Status Update ---
-                    updateButtonState(btnDone, topic.lastRevisionDate == todayDateStr, isAnyRevisionDueToday)
+                    // ✅ અહીં while લૂપ પૂરી થાય પછી બટન ચેક કરો (કોઈ એરર નહીં આવે)
+                    val lastRevKeyValue = if (i > 1) snapshot.child("rev${i - 1}").value?.toString() else ""
+                    val allDone = (i > 1) && !isAnyRevisionDueToday &&
+                            (topic.progress >= 100 || (!topic.lastRevisionDate.isNullOrEmpty() && topic.lastRevisionDate == lastRevKeyValue))
+
+                    if (allDone) {
+                        btnRepeatTopic.visibility = View.VISIBLE
+                        btnDone.visibility = View.GONE
+                    } else {
+                        btnRepeatTopic.visibility = View.GONE
+                        btnDone.visibility = View.VISIBLE
+                        updateButtonState(btnDone, topic.lastRevisionDate == todayDateStr, isAnyRevisionDueToday)
+                    }
 
                     btnEdit?.setOnClickListener {
                         dialog.dismiss()
@@ -183,13 +176,12 @@ class SubjectDetailActivity : AppCompatActivity() {
                             .setNegativeButton("Cancel", null).show()
                     }
 
-                    // --- NEW: Reschedule Logic on Click ---
                     btnRepeatTopic.setOnClickListener {
                         val calendar = Calendar.getInstance()
-                        val studyDate = sdf.format(calendar.time)// Today
+                        val studyDate = sdf.format(calendar.time) // Today
 
                         calendar.add(Calendar.DAY_OF_YEAR, 1)
-                        val r1 = sdf.format(calendar.time) // Tomorrow
+                        val r1 = sdf.format(calendar.time)
 
                         calendar.add(Calendar.DAY_OF_YEAR, 2)
                         val r2 = sdf.format(calendar.time)
@@ -200,15 +192,14 @@ class SubjectDetailActivity : AppCompatActivity() {
                         calendar.add(Calendar.DAY_OF_YEAR, 7)
                         val r4 = sdf.format(calendar.time)
 
-
                         val freshUpdates = mapOf(
                             "studyDate" to studyDate,
                             "rev1" to r1,
                             "rev2" to r2,
                             "rev3" to r3,
                             "rev4" to r4,
-                            "progress" to 20, // Resetting back to start baseline
-                            "lastRevisionDate" to "" // Clearing history so checks pass cleanly
+                            "progress" to 20,
+                            "lastRevisionDate" to ""
                         )
 
                         topicRef.updateChildren(freshUpdates).addOnSuccessListener {
@@ -290,46 +281,47 @@ class SubjectDetailActivity : AppCompatActivity() {
         editDialog.window?.setWindowAnimations(R.style.DialogAnimation)
         editDialog.show()
     }
+    // 2️⃣ આ બીજું topicRef.get() છે (Progress 25% -> 50% -> 75% -> 100% કરવા માટે)
     private fun updateTopicProgress(topic: TopicModel) {
         val userId = FirebaseAuth.getInstance().currentUser?.uid ?: return
         val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-        val todayDate = sdf.format(Date())
+        val todayDateStr = sdf.format(Date())
+        val todayParsed = try { sdf.parse(todayDateStr) } catch (e: Exception) { null }
 
         val topicRef = FirebaseDatabase.getInstance().getReference("topics").child(userId).child(topic.id!!)
 
         topicRef.get().addOnSuccessListener { snapshot ->
             var totalRevisions = 0
             var completedRevisions = 0
-            val lastRev = snapshot.child("lastRevisionDate").value?.toString() ?: ""
 
-            // Get total number of revisions dynamically
             while (snapshot.hasChild("rev${totalRevisions + 1}")) {
                 totalRevisions++
-                val revDate = snapshot.child("rev$totalRevisions").value?.toString() ?: ""
+                val revDateStr = snapshot.child("rev$totalRevisions").value?.toString() ?: ""
+                val revDateParsed = if (revDateStr.isNotEmpty()) {
+                    try { sdf.parse(revDateStr) } catch (e: Exception) { null }
+                } else null
 
-                // Check if revision date is completed
-                if (revDate == lastRev || (sdf.parse(revDate)?.before(sdf.parse(todayDate)) == true && lastRev == revDate)) {
+                if (revDateParsed != null && todayParsed != null && !revDateParsed.after(todayParsed)) {
                     completedRevisions++
                 }
             }
 
-            // Calculation: (Completed / Total) * 100
             val newProgress = if (totalRevisions > 0) {
-                ((completedRevisions + 1).toDouble() / totalRevisions.toDouble() * 100).toInt()
+                ((completedRevisions.toDouble() / totalRevisions.toDouble()) * 100).toInt().coerceAtMost(100)
             } else {
-                20 // Default fallback
+                100
             }
 
-            if (newProgress <= 100) {
-                val updates = mapOf(
-                    "progress" to newProgress,
-                    "lastRevisionDate" to todayDate
-                )
-                topicRef.updateChildren(updates).addOnSuccessListener {
-                    Toast.makeText(this, "Progress updated! 🎯", Toast.LENGTH_SHORT).show()
+            val updates = mapOf(
+                "progress" to newProgress,
+                "lastRevisionDate" to todayDateStr
+            )
+            topicRef.updateChildren(updates).addOnSuccessListener {
+                if (newProgress >= 100) {
+                    Toast.makeText(this, "Topic Mastered! 🏆 Repeat option unlocked!", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, "Progress updated to $newProgress%! 🎯", Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                Toast.makeText(this, "Topic Mastered! 🏆", Toast.LENGTH_SHORT).show()
             }
         }
     }

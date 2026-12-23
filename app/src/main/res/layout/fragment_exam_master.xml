@@ -100,26 +100,31 @@
                 android:textSize="14sp"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <Button
+        <!-- Add Subject Button (Theme Blue Outline/Soft Fill) -->
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAddSubject"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:text="+ Add Subject"
-            android:backgroundTint="#2ECC71"
-            android:textColor="@android:color/white"
+            android:layout_marginBottom="12dp"
+            android:text="+ Add Subject to Stack"
+            android:textColor="#3D50DF"
             android:textSize="14sp"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"
-            app:cornerRadius="10dp"/>
+            app:cornerRadius="12dp"
+            app:strokeColor="#3D50DF"
+            app:strokeWidth="1.5dp" />
 
+        <!-- Added Subjects List Container -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
+            app:cardBackgroundColor="#FFFFFF"
             app:cardCornerRadius="16dp"
             app:cardElevation="2dp"
-            app:strokeWidth="1dp"
-            app:strokeColor="#EAEAEA">
+            app:strokeColor="#E2E8F0"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -130,17 +135,17 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="📌 Added Subjects"
+                    android:layout_marginBottom="8dp"
+                    android:text="Subjects in Stack"
+                    android:textColor="#3D50DF"
                     android:textSize="15sp"
-                    android:textStyle="bold"
-                    android:textColor="#2ECC71"
-                    android:layout_marginBottom="8dp"/>
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:id="@+id/llSubjectsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"/>
+                    android:orientation="vertical" />
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
